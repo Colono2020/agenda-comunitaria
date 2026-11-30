@@ -22,7 +22,8 @@ Aplicativo web para celular (PHP + MySQL) que ajuda pequenos produtores rurais a
 
 ## 📐 Documentação
 
-A modelagem UML do sistema (casos de uso, classes e sequência), com a especificação dos casos de uso críticos, está em **[docs/uml](docs/uml/README.md)**.
+- 🎤 **[Apresentação](docs/apresentacao/README.md)**: slides com problema, solução, regras e diagramas ([PPTX](docs/apresentacao/Apresentacao-Agenda-Comunitaria.pptx) · [PDF](docs/apresentacao/Apresentacao-Agenda-Comunitaria.pdf))
+- 📐 **[Modelagem UML](docs/uml/README.md)**: casos de uso, classes e sequência, com a especificação dos casos de uso críticos
 
 <p align="center">
   <a href="docs/uml/README.md"><img src="docs/uml/01-casos-de-uso.svg" alt="Diagrama de casos de uso" width="360"></a>
