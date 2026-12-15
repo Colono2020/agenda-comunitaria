@@ -1,0 +1,152 @@
+@startuml 05-der
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #F1F8E9
+  BorderColor #2E7D32
+  ArrowColor #37474F
+  HeaderBackgroundColor #C8E6C9
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #F9A825
+}
+hide circle
+hide methods
+hide stereotype
+
+title DER – Agenda Comunitária (modelo lógico, MySQL)
+
+entity "usuarios" as usuarios {
+  * <b>id</b> : INT <<PK>>
+  --
+  * nome : VARCHAR(100)
+  * telefone : VARCHAR(20) <<UNIQUE>>
+  email : VARCHAR(190) <<UNIQUE>>
+  email_confirmado_em : DATETIME
+  * senha_hash : VARCHAR(255)
+  uf : CHAR(2)
+  * cidade : VARCHAR(100)
+  * bairro : VARCHAR(100)
+  * referencia : VARCHAR(80)
+  * localidade : VARCHAR(100) <i>(legado)</i>
+  * is_admin : TINYINT(1)
+  * sessao_versao : INT
+  * criado_em : DATETIME
+}
+
+entity "comunidades" as comunidades {
+  * <b>id</b> : INT <<PK>>
+  --
+  * nome : VARCHAR(80)
+  * descricao : VARCHAR(255)
+  * codigo : CHAR(8) <<UNIQUE>>
+  * senha_hash : VARCHAR(255)
+  criador_id : INT <<FK>>
+  * criado_em : DATETIME
+}
+
+entity "membros" as membros {
+  * <b>comunidade_id</b> : INT <<PK, FK>>
+  * <b>usuario_id</b> : INT <<PK, FK>>
+  --
+  * papel : ENUM('admin','membro')
+  * entrou_em : DATETIME
+}
+
+entity "publicacoes" as publicacoes {
+  * <b>id</b> : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * comunidade_id : INT <<FK>>
+  * tipo : ENUM('aviso','produto','emprestimo','servico','evento')
+  intencao : ENUM('ofereco','preciso')
+  * titulo : VARCHAR(120)
+  * descricao : TEXT
+  data_evento : DATETIME
+  * ativo : TINYINT(1)
+  * criado_em : DATETIME
+  editado_em : DATETIME
+}
+
+entity "tentativas_comunidade" as tentativas {
+  * <b>id</b> : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * criado_em : DATETIME
+}
+
+entity "eventos_gerais" as eventos {
+  * <b>id</b> : INT <<PK>>
+  --
+  * titulo : VARCHAR(150)
+  * descricao : TEXT
+  * local : VARCHAR(150)
+  * cidade : VARCHAR(100)
+  * uf : CHAR(2)
+  * data_inicio : DATETIME
+  data_fim : DATETIME
+  link : VARCHAR(500)
+  criado_por : INT <<FK>>
+  * criado_em : DATETIME
+}
+
+entity "links_email" as links {
+  * <b>id</b> : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * tipo : ENUM('confirmar','recuperar')
+  * email : VARCHAR(190)
+  * token_hash : CHAR(64) <<UNIQUE>>
+  * expira_em : DATETIME
+  usado_em : DATETIME
+  * criado_em : DATETIME
+}
+
+entity "verificacoes" as verificacoes {
+  * <b>id</b> : INT <<PK>>
+  --
+  * telefone : VARCHAR(20) <<UNIQUE>>
+  * nome : VARCHAR(100)
+  * email : VARCHAR(190)
+  * senha_hash : VARCHAR(255)
+  uf : CHAR(2)
+  * cidade : VARCHAR(100)
+  * bairro : VARCHAR(100)
+  * localidade : VARCHAR(100)
+  * codigo_hash : VARCHAR(255)
+  * tentativas : TINYINT
+  expira_em : DATETIME
+  enviado_em : DATETIME
+  * criado_em : DATETIME
+}
+
+usuarios ||--o{ membros : participa
+comunidades ||--o{ membros : possui
+usuarios ||--o{ publicacoes : publica
+comunidades ||--o{ publicacoes : contém
+usuarios |o--o{ comunidades : cria
+usuarios ||--o{ tentativas : erra senha
+usuarios |o--o{ eventos : cadastra
+usuarios ||--o{ links : recebe
+
+note bottom of verificacoes
+  Cadastro pendente (aguardando o
+  código do WhatsApp). Não tem chave
+  estrangeira: vira um registro em
+  <b>usuarios</b> quando o código é confirmado.
+end note
+
+legend right
+  <b>Legenda</b>
+  * campo obrigatório (NOT NULL)
+  <<PK>> chave primária · <<FK>> chave estrangeira
+  Linha com dois traços: exatamente um
+  Linha com círculo e traço: zero ou um (FK pode ser NULL)
+  Pé de galinha com círculo: zero ou muitos
+endlegend
+@enduml

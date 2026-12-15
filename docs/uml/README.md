@@ -14,6 +14,7 @@ A modelagem UML representa o funcionamento do sistema de forma visual e consiste
   - [Diagrama 1 – Realizar publicação](#diagrama-1--realizar-publicação)
   - [Diagrama 2 – Entrar em comunidade](#diagrama-2--entrar-em-comunidade)
 - [6.5 Consistência entre os diagramas](#65-consistência-entre-os-diagramas)
+- [Diagrama Entidade-Relacionamento (banco de dados)](#diagrama-entidade-relacionamento-banco-de-dados)
 - [Como editar os diagramas](#como-editar-os-diagramas)
 
 ---
@@ -187,6 +188,30 @@ Os diagramas mantêm correspondência com os requisitos funcionais, as história
 
 ---
 
+## Diagrama Entidade-Relacionamento (banco de dados)
+
+Modelo lógico do banco MySQL `agenda_comunitaria`, gerado a partir do [`banco.sql`](../../banco.sql), em notação pé de galinha. Mostra as 8 tabelas com tipos, chaves primárias (PK), chaves estrangeiras (FK), campos únicos e obrigatórios.
+
+<p align="center">
+  <img src="05-der.svg" alt="Diagrama Entidade-Relacionamento" width="900">
+</p>
+
+<p align="center"><a href="05-der.png">Ver em PNG</a></p>
+
+| Relacionamento | Cardinalidade | Ao excluir o pai |
+|---|---|---|
+| usuarios → membros ← comunidades | N:N (via `membros`, PK composta) | CASCADE |
+| usuarios → publicacoes | 1:N | CASCADE |
+| comunidades → publicacoes | 1:N | CASCADE |
+| usuarios → comunidades (`criador_id`) | 0..1:N | SET NULL |
+| usuarios → eventos_gerais (`criado_por`) | 0..1:N | SET NULL |
+| usuarios → tentativas_comunidade | 1:N | CASCADE |
+| usuarios → links_email | 1:N | CASCADE |
+
+A tabela `verificacoes` guarda cadastros pendentes (aguardando o código do WhatsApp) e não tem chave estrangeira: vira um registro em `usuarios` quando o código é confirmado.
+
+---
+
 ## Como editar os diagramas
 
 Os arquivos `.puml` são o código-fonte dos diagramas em [PlantUML](https://plantuml.com). Para alterar:
@@ -200,3 +225,4 @@ Os arquivos `.puml` são o código-fonte dos diagramas em [PlantUML](https://pla
 | Classes | [02-classes.puml](02-classes.puml) | [SVG](02-classes.svg) · [PNG](02-classes.png) |
 | Sequência – Realizar publicação | [03-sequencia-publicacao.puml](03-sequencia-publicacao.puml) | [SVG](03-sequencia-publicacao.svg) · [PNG](03-sequencia-publicacao.png) |
 | Sequência – Entrar em comunidade | [04-sequencia-entrar-comunidade.puml](04-sequencia-entrar-comunidade.puml) | [SVG](04-sequencia-entrar-comunidade.svg) · [PNG](04-sequencia-entrar-comunidade.png) |
+| Entidade-Relacionamento (DER) | [05-der.puml](05-der.puml) | [SVG](05-der.svg) · [PNG](05-der.png) |
